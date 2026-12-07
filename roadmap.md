@@ -4,3 +4,6 @@
 - [x] Resolve the existing preview type error and run relevant tests: 15 tests passed, edited-file lint clean, preview build OK.
 
 Audience-growth review paused at the user's request.
+
+- [ ] Diagnose Lovable Cloud unavailability and verify recovery; blocked while backend reports starting/applying changes.
+- [x] Remove the conflicting Web Serial declaration blocking the preview; edited-file lint passed and preview build OK.

@@ -15,15 +15,6 @@ import { arduinoBoards, isVerifiedWebFlashBoard } from '@/data/arduinoTemplates'
 import { Loader2, AlertTriangle } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 
-declare global {
-  interface Navigator {
-    serial?: {
-      requestPort(options?: { filters?: Array<{ usbVendorId?: number; usbProductId?: number }> }): Promise<{ open: (opts: { baudRate: number }) => Promise<void>; close: () => Promise<void>; getInfo: () => { usbProductId?: number; usbVendorId?: number } }>;
-      getPorts(): Promise<Array<{ getInfo: () => { usbProductId?: number; usbVendorId?: number } }>>;
-    };
-  }
-}
-
 export interface UploadConfig {
   boardId: string;
   portName: string;
