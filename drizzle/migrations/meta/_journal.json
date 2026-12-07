@@ -8,6 +8,13 @@
       "when": 1792967959818,
       "tag": "0000_project_list_folder_summary",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796609481033,
+      "tag": "0001_redactor_router_reference_ownership",
+      "breakpoints": true
     }
   ]
 }

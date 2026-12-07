@@ -4,6 +4,7 @@ import { getProvider, resolveModelRouting, buildEndpointPath, getAuthStyleForSha
 import { translateRequest, translateResponse, translateStreamChunk, translateStreamChunks, createOpenaiToAnthropicTransformer, createGeminiToAnthropicTransformer, createAnthropicToGeminiTransformer, detectShape, type Shape } from "./translate.ts";
 import { redactImagesInBody } from "./image-redaction.ts";
 import { redactVideosInBody, serveRedactedVideo } from "./video-redaction.ts";
+import { loadOwnedRouterSteps, loadOwnedProviderKey } from "./ownership.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -827,12 +828,7 @@ async function loadRouter(userId: string, routerId: string, supabase: any): Prom
   const { data: routerRows } = await supabase.from("redactor_model_routers").select("id, name, fallback_on, fallback_status_codes").eq("user_id", userId).eq("id", routerId);
   if (!routerRows || routerRows.length === 0) return null;
   const router = routerRows[0];
-  const { data: stepRows } = await supabase.from("redactor_router_steps").select("id, provider_key_id, base_url, encrypted_key, iv, salt, model, api_shape, enabled").eq("router_id", routerId).order("step_order");
-  const steps = (stepRows ?? []).filter((s: any) => s.enabled).map((s: any) => ({
-    id: s.id, provider_key_id: s.provider_key_id, base_url: s.base_url,
-    encrypted_key: s.encrypted_key, iv: s.iv, salt: s.salt,
-    model: s.model, api_shape: s.api_shape, enabled: s.enabled,
-  }));
+  const steps = await loadOwnedRouterSteps(supabase, userId, routerId);
   return { id: router.id, name: router.name, fallback_on: router.fallback_on, fallback_status_codes: router.fallback_status_codes, steps };
 }
 
@@ -907,9 +903,9 @@ async function runRouter(request: Request, router: RouterConfig, sourceShape: Sh
     try {
       let apiKey: string;
       if (step.provider_key_id) {
-        const { data: keyRows } = await supabase.from("redactor_provider_keys").select("encrypted_key, iv, salt").eq("id", step.provider_key_id);
-        if (!keyRows || keyRows.length === 0) { lastError = { status: 500, message: `Step ${i + 1}: Provider key not found` }; continue; }
-        apiKey = await decryptProviderKey(keyRows[0].encrypted_key, keyRows[0].iv, keyRows[0].salt, supabase);
+        const key = await loadOwnedProviderKey(supabase, proxyKey.userId, step.provider_key_id);
+        if (!key) { lastError = { status: 500, message: `Step ${i + 1}: Provider key not found` }; continue; }
+        apiKey = await decryptProviderKey(key.encrypted_key, key.iv, key.salt, supabase);
       } else if (step.encrypted_key && step.iv && step.salt) {
         apiKey = await decryptProviderKey(step.encrypted_key, step.iv, step.salt, supabase);
       } else { lastError = { status: 500, message: `Step ${i + 1}: No API key` }; continue; }
@@ -1003,9 +999,9 @@ async function runRouterTest(request: Request, router: RouterConfig, sourceShape
       try {
         let apiKey: string;
         if (step.provider_key_id) {
-          const { data: keyRows } = await supabase.from("redactor_provider_keys").select("encrypted_key, iv, salt").eq("id", step.provider_key_id);
-          if (!keyRows || keyRows.length === 0) { controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "error", step: i + 1, status: 500, message: "Provider key not found", latency_ms: Date.now() - stepStart })}\n\n`)); continue; }
-          apiKey = await decryptProviderKey(keyRows[0].encrypted_key, keyRows[0].iv, keyRows[0].salt, supabase);
+          const key = await loadOwnedProviderKey(supabase, proxyKey.userId, step.provider_key_id);
+          if (!key) { controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "error", step: i + 1, status: 500, message: "Provider key not found", latency_ms: Date.now() - stepStart })}\n\n`)); continue; }
+          apiKey = await decryptProviderKey(key.encrypted_key, key.iv, key.salt, supabase);
         } else if (step.encrypted_key && step.iv && step.salt) {
           apiKey = await decryptProviderKey(step.encrypted_key, step.iv, step.salt, supabase);
         } else { controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "error", step: i + 1, status: 500, message: "No API key", latency_ms: Date.now() - stepStart })}\n\n`)); continue; }
