@@ -15,6 +15,13 @@
       "when": 1796609481033,
       "tag": "0001_redactor_router_reference_ownership",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796609679795,
+      "tag": "0002_restore_create_dm_channel",
+      "breakpoints": true
     }
   ]
 }

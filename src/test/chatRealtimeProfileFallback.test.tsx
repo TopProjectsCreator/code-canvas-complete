@@ -37,6 +37,8 @@ vi.mock('@/lib/chat/chatHelpers', () => ({
 }));
 
 beforeEach(() => {
+  // jsdom does not implement browser scrolling.
+  Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() });
   mocks.realtimeInsertHandler = null;
   mocks.unsubscribe.mockClear();
   mocks.profileMaybeSingle.mockReset();

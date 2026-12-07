@@ -111,7 +111,8 @@ export function useChannels(workspaceId: string | null) {
 
     if (error) return { error: error.message }
 
-    const channel = data as ChatChannel
+    if (!data) return { error: 'Could not create direct message channel' }
+    const channel = data
     setDmChannels(prev => prev.some(c => c.id === channel.id) ? prev : [...prev, channel])
     return { data: channel }
   }, [user, workspaceId])

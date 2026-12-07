@@ -7,3 +7,4 @@ Audience-growth review paused at the user's request.
 
 - [ ] Diagnose Lovable Cloud unavailability and verify recovery; blocked while backend reports starting/applying changes.
 - [x] Remove the conflicting Web Serial declaration blocking the preview; edited-file lint passed and preview build OK.
+- [x] Fix preview type errors: restored the missing direct-message function and aligned non-null team JSON types; 22 tests passed, live concurrent DM and team JSON checks passed, preview build OK.

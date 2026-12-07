@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import type { Json } from '@/integrations/supabase/types';
 
 export interface Team {
   id: string;
@@ -182,7 +183,7 @@ export function useTeamAdmin() {
   };
 
   const addPolicy = async (teamId: string, policyType: string, policyValue: Record<string, unknown>) => {
-    const { error } = await supabase.from('team_policies').insert({ team_id: teamId, policy_type: policyType, policy_value: policyValue as unknown as import('@/integrations/supabase/types').Json });
+    const { error } = await supabase.from('team_policies').insert({ team_id: teamId, policy_type: policyType, policy_value: policyValue as unknown as NonNullable<Json> });
     if (error) { toast({ title: 'Error', description: error.message, variant: 'destructive' }); return false; }
     toast({ title: 'Policy added' });
     if (activeTeam) fetchTeamData(activeTeam.id);
@@ -231,7 +232,7 @@ export function useTeamAdmin() {
   };
 
   const updateTeamSettings = async (teamId: string, settings: Record<string, unknown>) => {
-    const { error } = await supabase.from('teams').update({ settings: settings as unknown as import('@/integrations/supabase/types').Json }).eq('id', teamId);
+    const { error } = await supabase.from('teams').update({ settings: settings as unknown as NonNullable<Json> }).eq('id', teamId);
     if (error) { toast({ title: 'Error', description: error.message, variant: 'destructive' }); return false; }
     toast({ title: 'Settings updated' });
     fetchTeams();
